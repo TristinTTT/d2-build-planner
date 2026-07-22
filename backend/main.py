@@ -4,5 +4,5 @@ app = FastAPI()
 
 
 @app.get("/")
-def root():
+def get_root():
     return {"message": "Welcome to the Diablo II Build Planner API"}
