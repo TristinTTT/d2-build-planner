@@ -1,0 +1,30 @@
+[
+    {
+        "id": 1,
+        "name": "Amazon"
+    },
+    {
+        "id": 2,
+        "name": "Assassin"
+    },
+    {
+        "id": 3,
+        "name": "Barbarian"
+    },
+    {
+        "id": 4,
+        "name": "Druid"
+    },
+    {
+        "id": 5,
+        "name": "Necromancer"
+    },
+    {
+        "id": 6,
+        "name": "Paladin"
+    },
+    {
+        "id": 7,
+        "name": "Sorceress"
+    }
+]
