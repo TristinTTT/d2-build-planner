@@ -10,13 +10,13 @@ A full-stack web application for creating, saving, and sharing Diablo II charact
 - React
 - TypeScript
 
-# API Endpoints
+## API Endpoints
 
-# Get all character classes
+### Get all character classes
 
 `GET /classes`
 
-# Get a character class by ID
+### Get a character class by ID
 
 `GET /classes/{class_id}`
 
