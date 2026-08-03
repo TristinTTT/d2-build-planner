@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "class_id": 1,
+    "name": "Magic Arrow"
+  },
+  {
+    "id": 2,
+    "class_id": 1,
+    "name": "Fire Arrow"
+  },
+  {
+    "id": 3,
+    "class_id": 2,
+    "name": "Fire Blast"
+  }
+]

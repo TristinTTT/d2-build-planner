@@ -4,7 +4,7 @@ import json
 app_dir = Path(__file__).resolve().parent.parent
 class_json = app_dir/ "data" / "classes.json"
 
-with open(class_json, "r") as file:
+with open(class_json, "r", encoding="utf-8") as file:
     class_list = json.load(file)
 
 class_data: dict[int,dict] = {
