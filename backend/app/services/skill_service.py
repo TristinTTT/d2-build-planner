@@ -29,3 +29,10 @@ def find_skill_by_id_and_class_id( class_id: int, skill_id: int) -> dict | None:
             return skill
 
     return None
+
+def find_skill_by_id(skill_id: int) -> dict | None:
+    for skill in skill_list:
+        if skill["id"] == skill_id:
+            return skill
+
+    return None

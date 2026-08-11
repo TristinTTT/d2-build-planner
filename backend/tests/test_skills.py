@@ -20,6 +20,15 @@ def test_get_class_skills_amazon() -> None:
             "name": "Fire Arrow",
         },
     ]
+
+def test_get_class_skills_nonexistant() -> None:
+    response = client.get("/classes/999/skills")
+
+    assert response.status_code == 404
+    assert response.json() == {
+        "detail":"Class with ID 999 not found"
+    }
+
 def test_get_specific_class_skill() -> None:
     response = client.get("/classes/1/skills/1")
 

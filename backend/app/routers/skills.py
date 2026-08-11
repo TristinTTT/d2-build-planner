@@ -21,7 +21,7 @@ def get_class_skills(class_id: int) -> list[dict]:
 def get_skill_from_class(class_id: int, skill_id: int) -> dict:
     skill = find_skill_by_id_and_class_id(class_id, skill_id)
 
-    if skill == None:
+    if skill is None:
          raise HTTPException(
                     status_code=404,
                     detail=f"Skill {skill_id} was not found for class {class_id}",
