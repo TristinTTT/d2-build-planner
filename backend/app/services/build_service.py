@@ -1,7 +1,9 @@
+from dataclasses import dataclass
+
 from app.models.build import Build, BuildCreate, SkillAllocation
 from app.services.class_service import find_class_by_id
 from app.services.skill_service import find_skill_by_id_and_class_id, find_skill_by_id
-from dataclasses import dataclass
+
 
 builds: dict[int, Build] = {}
 next_build_id = 1
@@ -11,7 +13,7 @@ class ValidationError:
     status_code: int
     detail: str
 
-def save_build(build_data:BuildCreate) ->    Build:
+def save_build(build_data: BuildCreate) ->    Build:
     global next_build_id
 
     build = Build(
@@ -23,6 +25,9 @@ def save_build(build_data:BuildCreate) ->    Build:
     next_build_id += 1
 
     return build
+
+def find_build_by_id(build_id: int) -> Build | None:
+    return builds.get(build_id)
 
 def is_valid_class(class_id: int) -> bool:
     return find_class_by_id(class_id) is not None

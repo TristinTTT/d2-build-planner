@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 
 from app.models.build import Build, BuildCreate
-from app.services.build_service import validate_build, save_build
+from app.services.build_service import validate_build, save_build, find_build_by_id
 
 
 router = APIRouter(
@@ -20,3 +20,16 @@ def create_build(build: BuildCreate) -> Build:
         )
 
     return save_build(build)
+
+@router.get("/{build_id}", response_model= Build, status_code = 202)
+def get_build_by_id(build_id: int) -> Build:
+    build = find_build_by_id(build_id)
+    
+    if build is None:
+        raise HTTPException(
+            status_code=404,
+            detail= f"Build with ID {build_id} not found"
+        )
+    
+    return build
+        

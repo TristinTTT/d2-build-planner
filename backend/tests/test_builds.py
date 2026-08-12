@@ -146,3 +146,31 @@ def test_build_with_too_many_skill_points() -> None:
     assert response.json() == {
         "detail": "Skill points must be between 1 and 20"
     }
+
+def test_get_build_by_id() -> None:
+    create_responce = client.post(
+        "/builds",
+        json={
+            "name": "Bowazon",
+            "class_id": 1,
+            "skills": [
+                {
+                    "skill_id": 1,
+                    "points": 10,
+                }
+            ],
+        },
+    )
+
+    build_id = create_responce.json()["id"]
+
+    response = client.get(f"/builds/{build_id}")
+
+    assert response.status_code == 202
+    assert response.json() == create_responce.json()
+
+def test_get_missing_build() -> None:
+    response = client.get("/builds/999")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Build with ID 999 not found"}
