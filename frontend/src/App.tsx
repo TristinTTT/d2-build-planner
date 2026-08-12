@@ -23,22 +23,16 @@ function App() {
 
       <h2>Classes</h2>
 
-      <select
-        value={selectedClassId ?? ''}
-        onChange={event => setSelectedClassId(Number(event.target.value))}
-      >
-        
-        <option value="">Select a class</option>
-
-        {classes.map(characterClass => (
-          <option
-            key={characterClass.id}
-            value={characterClass.id}
-          >
-            {characterClass.name}
-          </option>
-        ))}
-      </select>
+        <div>
+          {classes.map(characterClass => (
+            <button
+              key={characterClass.id}
+              onClick={() => setSelectedClassId(characterClass.id)}
+            >
+              {characterClass.name}
+            </button>
+          ))}
+        </div>
       <p>Selected class ID: {selectedClassId}</p>
     </main>
   )
