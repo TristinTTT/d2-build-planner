@@ -1,9 +1,15 @@
 from app.models.build import Build, BuildCreate, SkillAllocation
 from app.services.class_service import find_class_by_id
 from app.services.skill_service import find_skill_by_id_and_class_id, find_skill_by_id
+from dataclasses import dataclass
 
 builds: dict[int, Build] = {}
 next_build_id = 1
+
+@dataclass
+class ValidationError:
+    status_code: int
+    detail: str
 
 def save_build(build_data:BuildCreate) ->    Build:
     global next_build_id
@@ -30,11 +36,38 @@ def is_valid_class_skill(class_id: int, skill_id: int) -> bool:
 def is_valid_skill_points(points:int) -> bool:
     return 1 <= points <= 20
 
-def is_valid_skillallocation(class_id: int,skill: SkillAllocation) -> bool:
-    return is_valid_class_skill(class_id, skill.skill_id) and is_valid_skill_points(skill.points)
+def validate_skill_allocation(class_id: int,skill: SkillAllocation) -> ValidationError | None:
+     if not is_valid_skill(skill.skill_id):
+        return ValidationError(
+            status_code=404,
+            detail=f"Skill with ID {skill.skill_id} not found",
+        )
+     
+     if not is_valid_class_skill(class_id, skill.skill_id):
+        return ValidationError(
+            status_code=422,
+            detail=f"Skill {skill.skill_id} does not belong to class {class_id}",
+        )
+     
+     if not is_valid_skill_points(skill.points):
+        return ValidationError(
+            status_code=422,
+            detail="Skill points must be between 1 and 20",
+        )
+     
+     return None
 
-def check_valid_skills(class_id: int,skills: list[SkillAllocation]) -> bool:
-    return all(
-        is_valid_skillallocation(class_id, skill)
-        for skill in skills
-    )
+def validate_build(build: BuildCreate) -> ValidationError | None:
+    if not is_valid_class(build.class_id):
+        return ValidationError(
+            status_code=404,
+            detail=f"Class with ID {build.class_id} not found",
+        )
+
+    for skill in build.skills:
+        error = validate_skill_allocation(build.class_id, skill)
+
+        if error is not None:
+            return error
+
+    return None
