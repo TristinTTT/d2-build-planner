@@ -14,6 +14,8 @@ function App() {
       .then(data => setClasses(data))
   }, [])
 
+  const [selectedClassId, setSelectedClassId] = useState<number | null>(null)
+  
   return (
     <main>
       <h1>Diablo II Build Planner</h1>
@@ -21,13 +23,23 @@ function App() {
 
       <h2>Classes</h2>
 
-      <ul>
+      <select
+        value={selectedClassId ?? ''}
+        onChange={event => setSelectedClassId(Number(event.target.value))}
+      >
+        
+        <option value="">Select a class</option>
+
         {classes.map(characterClass => (
-          <li key={characterClass.id}>
+          <option
+            key={characterClass.id}
+            value={characterClass.id}
+          >
             {characterClass.name}
-          </li>
+          </option>
         ))}
-      </ul>
+      </select>
+      <p>Selected class ID: {selectedClassId}</p>
     </main>
   )
 }
