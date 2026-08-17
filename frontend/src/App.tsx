@@ -11,6 +11,18 @@ type Skill = {
   name: string
 }
 
+type SkillAllocation = {
+  skill_id: number
+  points: number
+}
+
+type Build = {
+  id: number
+  name: string
+  class_id: number
+  skills: SkillAllocation[]
+}
+
 function App() {
   const [classes, setClasses] = useState<CharacterClass[]>([])
 
@@ -28,6 +40,8 @@ function App() {
 
   const [buildName, setBuildName] = useState('')
 
+  const [savedBuild, setSavedBuild] = useState<Build | null>(null)
+
   function changeSkillPoints(skillId: number, amount: number) {
     setSkillPoints(currentPoints => {
       const oldPoints = currentPoints[skillId] ?? 0
@@ -42,6 +56,34 @@ function App() {
         [skillId]: newPoints,
       }
     })
+  }
+  function createBuild() {
+    if (selectedClassId === null) {
+      return
+    }
+
+    const allocations = Object.entries(skillPoints)
+      .filter(([, points]) => points > 0)
+      .map(([skillId, points]) => ({
+        skill_id: Number(skillId),
+        points: points,
+      }))
+
+    const buildData = {
+      name: buildName,
+      class_id: selectedClassId,
+      skills: allocations,
+    }
+
+    fetch('http://localhost:8000/builds', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(buildData),
+    })
+      .then(response => response.json())
+      .then(data => setSavedBuild(data))
   }  
 
   useEffect(() => {
@@ -104,6 +146,17 @@ function App() {
             </div>
           ))}
         </div>
+        <button onClick={createBuild}>
+          Save Build
+        </button>
+        {savedBuild !== null && (
+          <div>
+            <h2>Saved Build</h2>
+            <p>Build ID: {savedBuild.id}</p>
+            <p>Name: {savedBuild.name}</p>
+            <p>Class ID: {savedBuild.class_id}</p>
+          </div>
+        )}
       <p>Selected class ID: {selectedClassId}</p>
     </main>
   )
