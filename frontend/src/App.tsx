@@ -1,27 +1,7 @@
 import { useEffect, useState } from 'react'
+import ClassSelector from './components/ClassSelector'
+import type {Build, CharacterClass, Skill,} from './types'
 
-type CharacterClass = {
-  id: number
-  name: string
-}
-
-type Skill = {
-  id: number
-  class_id: number
-  name: string
-}
-
-type SkillAllocation = {
-  skill_id: number
-  points: number
-}
-
-type Build = {
-  id: number
-  name: string
-  class_id: number
-  skills: SkillAllocation[]
-}
 
 function App() {
   const [classes, setClasses] = useState<CharacterClass[]>([])
@@ -31,6 +11,8 @@ function App() {
       .then(response => response.json())
       .then(data => setClasses(data))
   }, [])
+
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const [selectedClassId, setSelectedClassId] = useState<number | null>(null)
 
@@ -42,6 +24,10 @@ function App() {
 
   const [savedBuild, setSavedBuild] = useState<Build | null>(null)
 
+  function selectClass(classId: number) {
+    setSelectedClassId(classId)
+    setSkillPoints({})
+  }
   function changeSkillPoints(skillId: number, amount: number) {
     setSkillPoints(currentPoints => {
       const oldPoints = currentPoints[skillId] ?? 0
@@ -58,7 +44,15 @@ function App() {
     })
   }
   function createBuild() {
+    setErrorMessage(null)
+
     if (selectedClassId === null) {
+      setErrorMessage('Please enter a class.')
+      return
+    }
+
+    if (buildName.trim() === '') {
+      setErrorMessage('Please enter a build name.')
       return
     }
 
@@ -82,8 +76,20 @@ function App() {
       },
       body: JSON.stringify(buildData),
     })
-      .then(response => response.json())
-      .then(data => setSavedBuild(data))
+    .then(response => {
+      if (!response.ok) {
+        return response.json().then(errorData => {
+          throw new Error(errorData.detail)
+        })
+      }
+
+      return response.json()
+    })
+    .then(data => {
+      setSavedBuild(data)
+      setErrorMessage(null)
+    })
+    .catch(error => setErrorMessage(error.message))
   }  
 
   useEffect(() => {
@@ -103,19 +109,10 @@ function App() {
 
       <h2>Classes</h2>
 
-        <div>
-          {classes.map(characterClass => (
-            <button
-              key={characterClass.id}
-              onClick={() =>{ setSelectedClassId(characterClass.id)
-              setSkillPoints({})
-              }
-            }
-            >
-              {characterClass.name}
-            </button>
-          ))}
-        </div>
+        <ClassSelector
+          classes={classes}
+          onClassSelect={selectClass}
+        />
 
         <div>
           <label htmlFor="build-name">Build Name:</label>
@@ -156,6 +153,9 @@ function App() {
             <p>Name: {savedBuild.name}</p>
             <p>Class ID: {savedBuild.class_id}</p>
           </div>
+        )}
+        {errorMessage !== null && (
+        <p>{errorMessage}</p>
         )}
       <p>Selected class ID: {selectedClassId}</p>
     </main>
