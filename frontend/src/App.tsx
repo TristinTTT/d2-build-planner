@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import ClassSelector from './components/ClassSelector'
+import SkillSelector from './components/SkillSelector'
 import type {Build, CharacterClass, Skill,} from './types'
 
 
@@ -126,23 +127,11 @@ function App() {
           <p>Build name: {buildName}</p>
         </div>
 
-        <div>
-          {skills.map(skill => (
-            <div key={skill.id}>
-              <span>{skill.name}</span>
-
-              <button onClick={() => changeSkillPoints(skill.id, -1)}>
-                -
-              </button>
-
-              <span>{skillPoints[skill.id] ?? 0}</span>
-
-              <button onClick={() => changeSkillPoints(skill.id, 1)}>
-                +
-              </button>
-            </div>
-          ))}
-        </div>
+        <SkillSelector
+          skills={skills}
+          skillPoints={skillPoints}
+          onPointChange={changeSkillPoints}
+        />
         <button onClick={createBuild}>
           Save Build
         </button>
