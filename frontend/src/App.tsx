@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import ClassSelector from './components/ClassSelector'
-import SkillSelector from './components/SkillSelector'
-import type {Build, CharacterClass, Skill,} from './types'
+import BuildEditor from './components/BuildEditor'
+import HomeScreen from './components/HomeScreen'
+import type {CharacterClass, Skill,} from './types'
 
+type AppScreen = 'home' | 'class-select' | 'editor'
 
 function App() {
   const [classes, setClasses] = useState<CharacterClass[]>([])
@@ -23,12 +25,42 @@ function App() {
 
   const [buildName, setBuildName] = useState('')
 
-  const [savedBuild, setSavedBuild] = useState<Build | null>(null)
+  const [screen, setScreen] = useState<AppScreen>('home')
+
+  const [buildId, setBuildId] = useState<number | null>(null)
+
+  const [saveMessage, setSaveMessage] = useState<string | null>(null)
+
+  const selectedClass = classes.find(
+    characterClass => characterClass.id === selectedClassId
+  )
+
+  function createNewBuild() {
+    setSelectedClassId(null)
+    setBuildName('')
+    setSkillPoints({})
+    setSkills([])
+    setErrorMessage(null)
+    setBuildId(null)
+
+    setScreen('class-select')
+  }
 
   function selectClass(classId: number) {
     setSelectedClassId(classId)
     setSkillPoints({})
+    setScreen('editor')
   }
+
+  function changeClass() {
+    setSelectedClassId(null)
+    setSkillPoints({})
+    setSkills([])
+    setErrorMessage(null)
+    setScreen('class-select')
+  }
+
+
   function changeSkillPoints(skillId: number, amount: number) {
     setSkillPoints(currentPoints => {
       const oldPoints = currentPoints[skillId] ?? 0
@@ -87,7 +119,8 @@ function App() {
       return response.json()
     })
     .then(data => {
-      setSavedBuild(data)
+      setBuildId(data)
+      setSaveMessage('Build saved')
       setErrorMessage(null)
     })
     .catch(error => setErrorMessage(error.message))
@@ -105,48 +138,32 @@ function App() {
   
   return (
     <main>
-      <h1>Diablo II Build Planner</h1>
-      <p>Create and save Diablo II character builds.</p>
+      {screen === 'home' && (
+        <HomeScreen
+          onCreateBuild={createNewBuild}
+        />
+      )}
 
-      <h2>Classes</h2>
-
+      {screen === 'class-select' && (
         <ClassSelector
           classes={classes}
           onClassSelect={selectClass}
         />
+      )}
 
-        <div>
-          <label htmlFor="build-name">Build Name:</label>
-
-          <input
-            id="build-name"
-            type="text"
-            value={buildName}
-            onChange={event => setBuildName(event.target.value)}
-          />
-          <p>Build name: {buildName}</p>
-        </div>
-
-        <SkillSelector
+      {screen === 'editor' && selectedClass !== undefined && (
+        <BuildEditor
+          className={selectedClass.name}
+          buildName={buildName}
           skills={skills}
           skillPoints={skillPoints}
+          errorMessage={errorMessage}
+          onBuildNameChange={setBuildName}
           onPointChange={changeSkillPoints}
+          onSave={createBuild}
+          onChangeClass={changeClass}
         />
-        <button onClick={createBuild}>
-          Save Build
-        </button>
-        {savedBuild !== null && (
-          <div>
-            <h2>Saved Build</h2>
-            <p>Build ID: {savedBuild.id}</p>
-            <p>Name: {savedBuild.name}</p>
-            <p>Class ID: {savedBuild.class_id}</p>
-          </div>
-        )}
-        {errorMessage !== null && (
-        <p>{errorMessage}</p>
-        )}
-      <p>Selected class ID: {selectedClassId}</p>
+      )}
     </main>
   )
 }
