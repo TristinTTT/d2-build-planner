@@ -174,3 +174,59 @@ def test_get_missing_build() -> None:
 
     assert response.status_code == 404
     assert response.json() == {"detail": "Build with ID 999 not found"}
+
+def test_update_build() -> None:
+    create_response = client.post(
+        "/builds",
+        json={
+            "name": "Bowazon",
+            "class_id": 1,
+            "skills": [
+                {
+                    "skill_id": 1,
+                    "points": 10,
+                }
+            ],
+        },
+    )
+
+    build_id = create_response.json()["id"]
+
+    response = client.put(
+        f"/builds/{build_id}",
+        json={
+            "name": "Updated Bowazon",
+            "class_id": 1,
+            "skills": [
+                {
+                    "skill_id": 1,
+                    "points": 15,
+                }
+            ],
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "id": build_id,
+        "name": "Updated Bowazon",
+        "class_id": 1,
+        "skills": [
+            {
+                "skill_id": 1,
+                "points": 15,
+            }
+        ],
+    }
+
+def test_update_missing_build() -> None:
+    response = client.put(
+        "/builds/999",
+        json={
+            "name": "Missing",
+            "class_id": 1,
+            "skills": [],
+        },
+    )
+
+    assert response.status_code == 404

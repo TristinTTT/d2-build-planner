@@ -13,16 +13,32 @@ class ValidationError:
     status_code: int
     detail: str
 
-def save_build(build_data: BuildCreate) ->    Build:
+def save_build(build_data: BuildCreate) -> Build:
     global next_build_id
 
     build = Build(
-        id = next_build_id,
+        id=next_build_id,
         **build_data.model_dump(),
-        )
+    )
 
     builds[next_build_id] = build
     next_build_id += 1
+
+    return build
+
+def update_build(
+    build_id: int,
+    build_data: BuildCreate,
+) -> Build | None:
+    if build_id not in builds:
+        return None
+
+    build = Build(
+        id=build_id,
+        **build_data.model_dump(),
+    )
+
+    builds[build_id] = build
 
     return build
 

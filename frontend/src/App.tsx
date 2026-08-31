@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import ClassSelector from './components/ClassSelector'
 import BuildEditor from './components/BuildEditor'
 import HomeScreen from './components/HomeScreen'
-import type {CharacterClass, Skill,} from './types'
+import type {Build, CharacterClass, Skill,} from './types'
 
 type AppScreen = 'home' | 'class-select' | 'editor'
 
@@ -44,6 +44,37 @@ function App() {
     setBuildId(null)
 
     setScreen('class-select')
+  }
+
+  function loadBuild(buildIdToLoad: number) {
+    setErrorMessage(null)
+
+    fetch(`http://localhost:8000/builds/${buildIdToLoad}`)
+      .then(response => {
+        if (!response.ok) {
+          return response.json().then(errorData => {
+            throw new Error(errorData.detail)
+          })
+        }
+
+        return response.json()
+      })
+      .then((build: Build) => {
+        const loadedSkillPoints: Record<number, number> = {}
+
+        for (const allocation of build.skills) {
+          loadedSkillPoints[allocation.skill_id] = allocation.points
+        }
+
+        setBuildId(build.id)
+        setBuildName(build.name)
+        setSelectedClassId(build.class_id)
+        setSkillPoints(loadedSkillPoints)
+        setScreen('editor')
+      })
+      .catch(error => {
+        setErrorMessage(error.message)
+      })
   }
 
   function selectClass(classId: number) {
@@ -141,6 +172,7 @@ function App() {
       {screen === 'home' && (
         <HomeScreen
           onCreateBuild={createNewBuild}
+          onLoadBuild={loadBuild}
         />
       )}
 
