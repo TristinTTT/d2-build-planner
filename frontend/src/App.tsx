@@ -46,6 +46,96 @@ function App() {
     setScreen('class-select')
   }
 
+  function selectClass(classId: number) {
+    setSelectedClassId(classId)
+    setSkillPoints({})
+    setScreen('editor')
+  }
+
+  function changeClass() {
+    setSelectedClassId(null)
+    setSkillPoints({})
+    setSkills([])
+    setErrorMessage(null)
+    setScreen('class-select')
+  }
+
+  function changeSkillPoints(skillId: number, amount: number) {
+    setSkillPoints(currentPoints => {
+      const oldPoints = currentPoints[skillId] ?? 0
+
+      const newPoints = Math.min(
+        20,
+        Math.max(0, oldPoints + amount)
+      )
+
+      return {
+        ...currentPoints,
+        [skillId]: newPoints,
+      }
+    })
+  }
+
+  function saveBuild() {
+    setErrorMessage(null)
+
+    if (selectedClassId === null) {
+      setErrorMessage('Please enter a class.')
+      return
+    }
+
+    if (buildName.trim() === '') {
+      setErrorMessage('Please enter a build name.')
+      return
+    }
+
+    const allocations = Object.entries(skillPoints)
+      .filter(([, points]) => points > 0)
+      .map(([skillId, points]) => ({
+        skill_id: Number(skillId),
+        points: points,
+      }))
+
+    const buildData = {
+      name: buildName,
+      class_id: selectedClassId,
+      skills: allocations,
+    }
+
+    const url =
+      buildId === null
+        ? 'http://localhost:8000/builds'
+        : `http://localhost:8000/builds/${buildId}`
+
+    const method =
+      buildId === null
+        ? 'POST'
+        : 'PUT'
+
+    fetch(url, {
+      method: method,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(buildData),
+    })
+    .then(response => {
+      if (!response.ok) {
+        return response.json().then(errorData => {
+          throw new Error(errorData.detail)
+        })
+      }
+
+      return response.json()
+    })
+    .then(data => {
+      setBuildId(data.id)
+      setSaveMessage('Build saved')
+      setErrorMessage(null)
+    })
+    .catch(error => setErrorMessage(error.message))
+  }
+  
   function loadBuild(buildIdToLoad: number) {
     setErrorMessage(null)
 
@@ -76,86 +166,6 @@ function App() {
         setErrorMessage(error.message)
       })
   }
-
-  function selectClass(classId: number) {
-    setSelectedClassId(classId)
-    setSkillPoints({})
-    setScreen('editor')
-  }
-
-  function changeClass() {
-    setSelectedClassId(null)
-    setSkillPoints({})
-    setSkills([])
-    setErrorMessage(null)
-    setScreen('class-select')
-  }
-
-
-  function changeSkillPoints(skillId: number, amount: number) {
-    setSkillPoints(currentPoints => {
-      const oldPoints = currentPoints[skillId] ?? 0
-
-      const newPoints = Math.min(
-        20,
-        Math.max(0, oldPoints + amount)
-      )
-
-      return {
-        ...currentPoints,
-        [skillId]: newPoints,
-      }
-    })
-  }
-  function createBuild() {
-    setErrorMessage(null)
-
-    if (selectedClassId === null) {
-      setErrorMessage('Please enter a class.')
-      return
-    }
-
-    if (buildName.trim() === '') {
-      setErrorMessage('Please enter a build name.')
-      return
-    }
-
-    const allocations = Object.entries(skillPoints)
-      .filter(([, points]) => points > 0)
-      .map(([skillId, points]) => ({
-        skill_id: Number(skillId),
-        points: points,
-      }))
-
-    const buildData = {
-      name: buildName,
-      class_id: selectedClassId,
-      skills: allocations,
-    }
-
-    fetch('http://localhost:8000/builds', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(buildData),
-    })
-    .then(response => {
-      if (!response.ok) {
-        return response.json().then(errorData => {
-          throw new Error(errorData.detail)
-        })
-      }
-
-      return response.json()
-    })
-    .then(data => {
-      setBuildId(data)
-      setSaveMessage('Build saved')
-      setErrorMessage(null)
-    })
-    .catch(error => setErrorMessage(error.message))
-  }  
 
   useEffect(() => {
     if (selectedClassId === null) {
@@ -192,7 +202,7 @@ function App() {
           errorMessage={errorMessage}
           onBuildNameChange={setBuildName}
           onPointChange={changeSkillPoints}
-          onSave={createBuild}
+          onSave={saveBuild}
           onChangeClass={changeClass}
         />
       )}
